@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중학 도덕 - 사회계약론 시뮬레이터</title>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --success: #2ec4b6;
+            --danger: #e71d36;
+            --dark: #011627;
+            --light: #f6f9fc;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        /* 탭 스타일 */
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #888;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom: 4px solid var(--primary);
+            margin-bottom: -2px;
+        }
+
+        /* 시뮬레이션 영역 */
+        .sim-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .sim-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--primary);
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        /* 게이지 바 스타일 */
+        .stat-group {
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            background-color: #e2e8f0;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* 퀴즈 영역 */
+        .quiz-section {
+            background: #edf2f7;
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .quote-box {
+            background: white;
+            padding: 20px;
+            border-left: 5px solid var(--primary);
+            font-style: italic;
+            margin-bottom: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            background: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: #f1f5f9;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 18px;
+            height: 25px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🤝 중학교 도덕: 사회계약론 가상 시뮬레이터</h1>
+
+    <!-- 철학자 선택 탭 -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchPhilosopher('hobbes')">홉스 (Hobbes)</button>
+        <button class="tab-btn" onclick="switchPhilosopher('locke')">로크 (Locke)</button>
+        <button class="tab-btn" onclick="switchPhilosopher('rousseau')">루소 (Rousseau)</button>
+    </div>
+
+    <!-- 대시보드 시뮬레이션 -->
+    <div class="sim-grid">
+        <!-- 자연 상태 -->
+        <div class="card">
+            <h3>자연 상태 (정부가 없다면?)</h3>
+            <p id="nature-desc">설명 로딩 중...</p>
+            
+            <div class="stat-group">
+                <div class="stat-label"><span>💥 혼란도 및 위험성</span><span id="chaos-val">0%</span></div>
+                <div class="progress-bar"><div id="chaos-bar" class="progress-fill" style="background-color: var(--danger);"></div></div>
+            </div>
+            <div class="stat-group">
+                <div class="stat-label"><span>🛡️ 개인의 안전 보장</span><span id="safety-val">0%</span></div>
+                <div class="progress-bar"><div id="safety-bar" class="progress-fill" style="background-color: var(--success);"></div></div>
+            </div>
+        </div>
+
+        <!-- 사회 계약 및 정부 -->
+        <div class="card">
+            <h3>사회 계약의 결과 (정부 탄생)</h3>
+            <p id="gov-desc">설명 로딩 중...</p>
+            
+            <div class="stat-group">
+                <div class="stat-label"><span>👑 국가 권력의 강도</span><span id="power-val">0%</span></div>
+                <div class="progress-bar"><div id="power-bar" class="progress-fill" style="background-color: var(--dark);"></div></div>
+            </div>
+            <div class="stat-group">
+                <div class="stat-label"><span>🗽 시민의 자유 수준</span><span id="freedom-val">0%</span></div>
+                <div class="progress-bar"><div id="freedom-bar" class="progress-fill" style="background-color: var(--primary);"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <hr style="border: 0; height: 1px; background: #e2e8f0; margin: 40px 0;">
+
+    <!-- 미니 퀴즈 코너 -->
+    <div class="quiz-section">
+        <h3>🎯 누구의 말일까요? (한 줄 퀴즈)</h3>
+        <!-- 수정: 첫 화면에 뜨는 문구를 배열의 0번째 문제와 완벽히 일치시켰습니다 -->
+        <div class="quote-box" id="quiz-quote">
+            "법과 경찰이 없다면 인간의 삶은 좀비 아포칼립스(무법지대)와 같습니다. '만인의 만인에 대한 투쟁' 상태죠!"
+        </div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer('hobbes')">홉스</button>
+            <button class="option-btn" onclick="checkAnswer('locke')">로크</button>
+            <button class="option-btn" onclick="checkAnswer('rousseau')">루소</button>
+        </div>
+        <div class="feedback" id="quiz-feedback"></div>
+    </div>
+</div>
+
+<script>
+    // 철학자 데이터셋
+    const data = {
+        hobbes: {
+            natureDesc: "<strong>'만인의 만인에 대한 투쟁'</strong><br>법도, 도덕도 없는 끔찍한 무법지대입니다. 사람들은 서로를 믿지 못하고 오직 살아남기 위해 폭력을 휘두릅니다. 삶은 외롭고, 가난하고, 잔인합니다.",
+            govDesc: "<strong>'절대군주제 (리바이어던)'</strong><br>혼란을 끝내기 위해 시민들은 모든 권리를 강력한 왕(정부)에게 전부 넘겨주기로 계약했습니다. 국가의 명령에 절대 복종해야 안전을 지킬 수 있습니다.",
+            chaos: 95, safety: 5, power: 99, freedom: 10
+        },
+        locke: {
+            natureDesc: "<strong>'대체로 평화롭지만 불안함'</strong><br>자연법에 따라 이성적으로 살아가므로 비교적 평화롭습니다. 하지만 개인의 재산และ 생명을 확실하게 지켜줄 재판관이나 법이 없어 늘 마음이 불안합니다.",
+            govDesc: "<strong>'간접 민주제 (의회 정치)'</strong><br>우리의 생명과 재산을 '신탁(맡김)'하는 계약을 맺습니다. 만약 정부가 우리의 권리를 침해한다면, 정부를 바꾸거나 뒤집을 수 있는 <strong>저항권</strong>이 있습니다.",
+            chaos: 40, safety: 60, power: 50, freedom: 75
+        },
+        rousseau: {
+            natureDesc: "<strong>'자유롭고 순수한 낙원'</strong><br>처음에는 누구나 평등하고 자유롭게 행복한 삶을 살았습니다. 하지만 문명이 발달하고 '사유재산(내 것)'이 생겨나면서 불평등과 갈등이 시작되었습니다.",
+            govDesc: "<strong>'직접 민주제 (일반의지)'</strong><br>누구에게 권리를 넘겨주는 것이 아닙니다. 공동체 전체의 이익을 생각하는 마음(일반의지)을 바탕으로, 시민 모두가 직접 정치에 참여하여 자유를 되찾아야 합니다.",
+            chaos: 20, safety: 80, power: 30, freedom: 95
+        }
+    };
+
+    // 퀴즈 데이터셋 (수정: 첫 번째 문제의 정답을 'hobbes'로 명확히 설정했습니다)
+    const quizzes = [
+        { quote: '"법과 경찰이 없다면 인간의 삶은 좀비 아포칼립스(무법지대)와 같습니다. \'만인의 만인에 대한 투쟁\' 상태죠!"', answer: 'hobbes' },
+        { quote: '"국가는 우리의 재산과 안전을 지키기 위해 잠시 대리인으로 고용된 것입니다. 일을 못 하면 쫓아내야 합니다(저항권)."', answer: 'locke' },
+        { quote: '"인간은 본래 자유롭게 태어났으나, 어디서나 쇠사슬에 묶여 있다. 공동체의 공동 이익(일반의지)을 위해 직접 투표해야 한다."', answer: 'rousseau' }
+    ];
+    let currentQuizIndex = 0;
+
+    // 화면 갱신 함수
+    function switchPhilosopher(name) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        if(event && event.target) {
+            event.target.classList.add('active');
+        }
+
+        const p = data[name];
+        document.getElementById('nature-desc').innerHTML = p.natureDesc;
+        document.getElementById('gov-desc').innerHTML = p.govDesc;
+
+        updateBar('chaos', p.chaos);
+        updateBar('safety', p.safety);
+        updateBar('power', p.power);
+        updateBar('freedom', p.freedom);
+    }
+
+    function updateBar(id, val) {
+        document.getElementById(`${id}-val`).innerText = val + '%';
+        document.getElementById(`${id}-bar`).style.width = val + '%';
+    }
+
+    // 퀴즈 검사 함수
+    function checkAnswer(chosen) {
+        const feedback = document.getElementById('quiz-feedback');
+        const correctAnswer = quizzes[currentQuizIndex].answer;
+
+        if (chosen === correctAnswer) {
+            feedback.innerHTML = "<span style='color: var(--success);'>🎉 정답입니다! 훌륭해요!</span>";
+            setTimeout(() => {
+                currentQuizIndex = (currentQuizIndex + 1) % quizzes.length;
+                document.getElementById('quiz-quote').innerText = quizzes[currentQuizIndex].quote;
+                feedback.innerText = "";
+            }, 1500);
+        } else {
+            feedback.innerHTML = "<span style='color: var(--danger);'>❌ 다시 한번 생각해보세요!</span>";
+        }
+    }
+
+    window.onload = () => {
+        switchPhilosopher('hobbes');
+    };
+</script>
+
+</body>
+</html>
